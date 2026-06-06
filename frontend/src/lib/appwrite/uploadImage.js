@@ -1,4 +1,4 @@
-import { ImageGravity } from "appwrite";
+import { ID, ImageGravity } from "appwrite";
 import { appwriteConfig, storage } from "./config";
 
 // Upload File
@@ -17,9 +17,9 @@ export async function uploadFile(file) {
 }
 
 // Get File Url
-export function getFilePreview(fileId) {
+export function getFileView(fileId) {
   try {
-    const fileUrl = storage.getFilePreview(
+    const fileUrl = storage.getFileView(
       appwriteConfig.storageId,
       fileId,
       2000,

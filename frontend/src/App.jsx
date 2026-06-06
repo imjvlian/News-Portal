@@ -16,6 +16,9 @@ const App = () => {
     <BrowserRouter>
       <Header />
       <Routes>
+
+        <Route path="/sign-in" element={<SignInForm />} />
+        <Route path="/sign-up" element={<SignUpForm />} />
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/dashboard" element={<Dashboard />} />
