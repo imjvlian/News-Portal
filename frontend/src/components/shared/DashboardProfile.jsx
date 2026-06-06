@@ -24,7 +24,7 @@ const DashboardProfile = () => {
         <Input
           type="text"
           id="username"
-          placeholder="username"
+          placeholder="Username"
           defaultValue={currentUser.username}
           className="h-12 border border-slate-400 focus-visible:ring-0 focus-visible:ring-offset-0"
         />
@@ -32,7 +32,7 @@ const DashboardProfile = () => {
         <Input
           type="email"
           id="email"
-          placeholder="email"
+          placeholder="Email"
           defaultValue={currentUser.email}
           className="h-12 border border-slate-400 focus-visible:ring-0 focus-visible:ring-offset-0"
         />
@@ -40,7 +40,7 @@ const DashboardProfile = () => {
         <Input
           type="password"
           id="password"
-          placeholder="password"
+          placeholder="Password"
           className="h-12 border border-slate-400 focus-visible:ring-0 focus-visible:ring-offset-0"
         />
 
