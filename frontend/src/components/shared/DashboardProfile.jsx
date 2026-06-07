@@ -1,74 +1,87 @@
-import React, { useRef, useState } from "react"
-import { useDispatch, useSelector } from "react-redux"
-import { Input } from "../ui/input"
-import { Button } from "../ui/button"
+import React, { useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Input } from "../ui/input";
+import { Button } from "../ui/button";
 import {
   deleteUserFailure,
   deleteUserStart,
   deleteUserSucces,
+  signOutSuccess,
   updateFailure,
   updateStart,
   updateSuccess,
-} from "@/redux/user/userSlice"
-import { getFileView, uploadFile } from "@/lib/appwrite/uploadImage"
-import { useToast } from "@/hooks/use-toast"
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger } from "@radix-ui/react-alert-dialog"
-import { AlertDialogFooter, AlertDialogHeader } from "../ui/alert-dialog"
+} from "@/redux/user/userSlice";
+import { getFileView, uploadFile } from "@/lib/appwrite/uploadImage";
+import { useToast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@radix-ui/react-alert-dialog";
+import { AlertDialogFooter, AlertDialogHeader } from "../ui/alert-dialog";
+import { Separator } from "@radix-ui/react-dropdown-menu";
+import { useNavigate } from "react-router-dom";
 
 const DashboardProfile = () => {
-  const { currentUser, error } = useSelector((state) => state.user)
+  const { currentUser, error } = useSelector((state) => state.user);
 
-  const profilePicRef = useRef()
-  const dispatch = useDispatch()
-  const { toast } = useToast()
+  const profilePicRef = useRef();
+  const dispatch = useDispatch();
+  const { toast } = useToast();
 
-  const [imageFile, setImageFile] = useState(null)
-  const [imageFileUrl, setImageFileUrl] = useState(null)
-  const [formData, setFormData] = useState({})
+  const [imageFile, setImageFile] = useState(null);
+  const [imageFileUrl, setImageFileUrl] = useState(null);
+  const [formData, setFormData] = useState({});
+
+  const navigate = useNavigate();
 
   // console.log(formData)
 
   const handleImageChange = (e) => {
-    const file = e.target.files[0]
+    const file = e.target.files[0];
 
     // console.log(file)
     if (file) {
-      setImageFile(file)
-      setImageFileUrl(URL.createObjectURL(file))
+      setImageFile(file);
+      setImageFileUrl(URL.createObjectURL(file));
     }
-  }
+  };
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.id]: e.target.value })
-  }
+    setFormData({ ...formData, [e.target.id]: e.target.value });
+  };
 
   const uploadImage = async () => {
-    if (!imageFile) return currentUser.profilePicture
+    if (!imageFile) return currentUser.profilePicture;
 
     try {
-      const uploadedFile = await uploadFile(imageFile)
-      const profilePictureUrl = getFileView(uploadedFile.$id)
+      const uploadedFile = await uploadFile(imageFile);
+      const profilePictureUrl = getFileView(uploadedFile.$id);
 
-      return profilePictureUrl
+      return profilePictureUrl;
     } catch (error) {
-      toast({ title: "Update user failed. Please try again!" })
-      console.log("Image upload failed: ", error)
+      toast({ title: "Update user failed. Please try again!" });
+      console.log("Image upload failed: ", error);
     }
-  }
+  };
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
 
     try {
-      dispatch(updateStart())
+      dispatch(updateStart());
 
       // wait for image upload
-      const profilePicture = await uploadImage()
+      const profilePicture = await uploadImage();
 
       const updateProfile = {
         ...formData,
         profilePicture,
-      }
+      };
 
       const res = await fetch(`/api/user/update/${currentUser._id}`, {
         method: "PUT",
@@ -76,43 +89,62 @@ const DashboardProfile = () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(updateProfile),
-      })
+      });
 
-      const data = await res.json()
+      const data = await res.json();
 
       if (data.success === false) {
-        toast({ title: "Update user failed. Please try again!" })
-        dispatch(updateFailure(data.message))
+        toast({ title: "Update user failed. Please try again!" });
+        dispatch(updateFailure(data.message));
       } else {
-        console.log("I am running")
-        dispatch(updateSuccess(data))
-        toast({ title: "User updated successfully." })
+        console.log("I am running");
+        dispatch(updateSuccess(data));
+        toast({ title: "User updated successfully." });
       }
     } catch (error) {
-      toast({ title: "Update user failed. Please try again!" })
-      dispatch(updateFailure(error.message))
+      toast({ title: "Update user failed. Please try again!" });
+      dispatch(updateFailure(error.message));
     }
-  }
+  };
 
   const handleDeleteUser = async () => {
     try {
-      dispatch(deleteUserStart())
+      dispatch(deleteUserStart());
 
-      const res = await fetch(`/api/user/delete/${currentUser._id}`,{
+      const res = await fetch(`/api/user/delete/${currentUser._id}`, {
         method: "DELETE",
-      })
-      const data = await res.json()
+      });
+      const data = await res.json();
 
       if (!res.ok) {
-        dispatch(deleteUserFailure(data.message))
+        dispatch(deleteUserFailure(data.message));
       } else {
-        dispatch(deleteUserSucces())
+        dispatch(deleteUserSucces());
       }
     } catch (error) {
-      console.log(error)
-      dispatch(deleteUserFailure(error.message))
+      console.log(error);
+      dispatch(deleteUserFailure(error.message));
     }
-  }
+  };
+
+  const handleSignout = async () => {
+    try {
+      const res = await fetch("/api/user/signout", {
+        method: "POST",
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        console.log(data.message);
+      } else {
+        dispatch(signOutSuccess());
+        toast({ title: "Logged out!" });
+        navigate("/");
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   return (
     <div className="max-w-lg mx-auto p-3 w-full">
@@ -176,28 +208,45 @@ const DashboardProfile = () => {
               Delete Account
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent>
+
+          <AlertDialogContent className="bg-accent rounded-2xl m-auto">
             <AlertDialogHeader>
-              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-              <AlertDialogDescription>
-                This action is cannot be undone. This will permanently delete your account and remove your data from our servers.
+              <AlertDialogTitle className="m-auto font-bold">
+                Are you sure?
+              </AlertDialogTitle>
+
+              <AlertDialogDescription className="m-auto items-center px-1">
+                This action cannot be undone. This will permanently delete your
+                account and remove your data from our servers.
               </AlertDialogDescription>
             </AlertDialogHeader>
+
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction className="bg-red-600 text-white" onClick={handleDeleteUser}>Continue</AlertDialogAction>
+              <AlertDialogCancel>
+                <Button variant="ghost" className=" text-red-600">
+                  Cancel
+                </Button>
+              </AlertDialogCancel>
+              <AlertDialogAction onClick={handleDeleteUser}>
+                <Button variant="ghost" className="bg-red-600 text-white">
+                  Continue
+                </Button>
+              </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
 
-        <Button variant="ghost" className="cursor-pointer">
+        <Button
+          variant="ghost"
+          className="cursor-pointer"
+          onClick={handleSignout}
+        >
           Sign out
         </Button>
-
       </div>
       <p className="text-red-600">{error}</p>
     </div>
-  )
-}
+  );
+};
 
-export default DashboardProfile
+export default DashboardProfile;

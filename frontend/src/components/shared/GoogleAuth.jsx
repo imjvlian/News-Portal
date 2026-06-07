@@ -5,6 +5,7 @@ import { app } from "@/firebase"
 import { useDispatch } from "react-redux"
 import { signInSuccess } from "@/redux/user/userSlice"
 import { useNavigate } from "react-router-dom"
+import { toast } from "@/hooks/use-toast"
 
 const GoogleAuth = () => {
   const auth = getAuth(app)
@@ -32,6 +33,7 @@ const GoogleAuth = () => {
 
       if (res.ok) {
         dispatch(signInSuccess(data))
+        toast({title: "Signed In! Wellcome :)"})
         navigate("/")
       }
     } catch (error) {

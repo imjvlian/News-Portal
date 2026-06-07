@@ -68,7 +68,7 @@ const SignInForm = () => {
 
       if (res.ok) {
         dispatch(signInSuccess(data));
-        toast({ title: "Sign in Successful!" });
+        toast({ title: "Signed in! Wellcome :)" });
         navigate("/");
       }
     } catch (error) {

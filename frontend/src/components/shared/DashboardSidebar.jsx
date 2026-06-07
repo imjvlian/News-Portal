@@ -1,8 +1,32 @@
-import React from "react"
-import { FaSignOutAlt, FaUserAlt } from "react-icons/fa"
-import { Link } from "react-router-dom"
+import { toast } from "@/hooks/use-toast";
+import { signOutSuccess } from "@/redux/user/userSlice";
+import React from "react";
+import { FaSignOutAlt, FaUserAlt } from "react-icons/fa";
+import { useDispatch } from "react-redux";
+import { Link, useNavigate } from "react-router-dom";
 
 const DashboardSidebar = () => {
+  const navigate = useNavigate()
+  const dispatch = useDispatch();
+  const handleSignout = async () => {
+    try {
+      const res = await fetch("/api/user/signout", {
+        method: "POST",
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        console.log(data.message);
+      } else {
+        dispatch(signOutSuccess());
+        toast({ title: "Logged out!" });
+        navigate("/");
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   return (
     <aside className="h-screen w-64 dark:bg-slate-800 dark:text-slate-200 bg-slate-200 text-slate-800 flex flex-col">
       {/* Logo/ Header */}
@@ -25,14 +49,17 @@ const DashboardSidebar = () => {
         </ul>
 
         <div className="p-4 border-t border-gray-700">
-          <button className="flex items-center w-full p-2 hover:bg-slate-300 rounded">
+          <button
+            className="flex items-center w-full p-2 hover:bg-slate-300 rounded"
+            onClick={handleSignout}
+          >
             <FaSignOutAlt className="mr-3" />
             <span>Logout</span>
           </button>
         </div>
       </nav>
     </aside>
-  )
-}
+  );
+};
 
-export default DashboardSidebar
+export default DashboardSidebar;
