@@ -2,12 +2,16 @@ import { toast } from "@/hooks/use-toast";
 import { signOutSuccess } from "@/redux/user/userSlice";
 import React from "react";
 import { FaSignOutAlt, FaUserAlt } from "react-icons/fa";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
+import { IoIosCreate } from "react-icons/io";
 
 const DashboardSidebar = () => {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const dispatch = useDispatch();
+
+  const { currentUser } = useSelector((state) => state.user);
+
   const handleSignout = async () => {
     try {
       const res = await fetch("/api/user/signout", {
@@ -36,7 +40,7 @@ const DashboardSidebar = () => {
 
       {/* Navigation Links */}
       <nav className="flex-1 p-4">
-        <ul className="space-y-4">
+        <ul className="space-y-2">
           <li>
             <Link
               to={"/dashboard?tab=profile"}
@@ -46,6 +50,17 @@ const DashboardSidebar = () => {
               <span>Profile</span>
             </Link>
           </li>
+          {currentUser && currentUser.isAdmin && (
+            <li>
+              <Link
+                to={"/create-post"}
+                className="flex items-center p-2 hover:bg-slate-100 rounded"
+              >
+                <IoIosCreate className="mr-3" />
+                <span>Create Post</span>
+              </Link>
+            </li>
+          )}
         </ul>
 
         <div className="p-4 border-t border-gray-700">

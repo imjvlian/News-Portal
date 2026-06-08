@@ -19,11 +19,15 @@ const userSchema = new mongoose.Schema(
     profilePicture: {
       type: String,
       default: "https://cdn-icons-png.flaticon.com/128/3177/3177440.png",
-    }
+    },
+    isAdmin: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true },
 );
 
-const User = mongoose.model("User", userSchema)
+const User = mongoose.model("User", userSchema);
 
-export default User
+export default User;

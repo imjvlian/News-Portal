@@ -27,7 +27,7 @@ import { Separator } from "@radix-ui/react-dropdown-menu";
 import { useNavigate } from "react-router-dom";
 
 const DashboardProfile = () => {
-  const { currentUser, error } = useSelector((state) => state.user);
+  const { currentUser, error, loading } = useSelector((state) => state.user);
 
   const profilePicRef = useRef();
   const dispatch = useDispatch();
@@ -196,8 +196,8 @@ const DashboardProfile = () => {
           onChange={handleChange}
         />
 
-        <Button type="submit" className="h-12 bg-green-600">
-          Update Profile
+        <Button type="submit" className="h-12 bg-green-600 " disabled={loading}>
+          {loading ? "Loading..." : "Update Profile"}
         </Button>
       </form>
 
