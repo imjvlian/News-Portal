@@ -92,11 +92,11 @@ const Header = () => {
           {currentUser ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <div>
+                <div className="min-w-10 min-h-10">
                   <img
                     src={currentUser.profilePicture}
                     alt="user photo"
-                    className="w-10 h-10 rounded-full"
+                    className="w-10 h-10 rounded-full object-cover"
                   />
                 </div>
               </DropdownMenuTrigger>

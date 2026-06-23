@@ -50,7 +50,7 @@ const BottomNavBar = () => {
 
       {currentUser && currentUser.isAdmin && (
         <Link
-          to="/dashboard?tab=post"
+          to="/dashboard?tab=posts"
           className="flex flex-col items-center text-slate-800"
         >
           <IoIosDocument size={20} />
