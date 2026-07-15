@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import React, { useEffect, useState } from "react"
+import { useSelector } from "react-redux"
 import {
   Table,
   TableBody,
@@ -8,87 +8,99 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "../ui/table";
-import { Link } from "react-router-dom";
+} from "../ui/table"
+import { Link } from "react-router-dom"
 import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@radix-ui/react-alert-dialog";
-import { AlertDialogFooter, AlertDialogHeader } from "../ui/alert-dialog";
+} from "../ui/alert-dialog"
 
 const DashboardPosts = () => {
-  const { currentUser } = useSelector((state) => state.user);
-  const [userPosts, setUserPosts] = useState([]);
-  const [showMore, setShowMore] = useState(true);
-  const [postIdToDelete, setPostIdToDelete] = useState("");
+  const { currentUser } = useSelector((state) => state.user)
+
+  const [userPosts, setUserPosts] = useState([])
+  // console.log(userPosts)
+
+  const [showMore, setShowMore] = useState(true)
+  const [postIdToDelete, setPostIdToDelete] = useState("")
 
   useEffect(() => {
     const fetchPosts = async () => {
       try {
-        const res = await fetch(`/api/post/getposts?userId=${currentUser._id}`);
-        const data = await res.json();
+        const res = await fetch(`/api/post/getposts?userId=${currentUser._id}`)
+
+        const data = await res.json()
+
         if (res.ok) {
-          setUserPosts(data.posts);
+          setUserPosts(data.posts)
 
           if (data.posts.length < 9) {
-            setShowMore(false);
+            setShowMore(false)
           }
         }
       } catch (error) {
-        console.log(error);
+        console.log(error)
       }
-    };
-    if (currentUser.isAdmin) {
-      fetchPosts();
     }
-  }, [currentUser._id]);
+
+    if (currentUser.isAdmin) {
+      fetchPosts()
+    }
+  }, [currentUser._id])
+
   const handleShowMore = async () => {
-    const startIndex = userPosts.length;
+    const startIndex = userPosts.length
 
     try {
       const res = await fetch(
-        `/api/post/getposts?userId=${currentUser.id}&startIndex=${startIndex}`,
-      );
-      const data = await res.json();
+        `/api/post/getposts?userId=${currentUser._id}&startIndex=${startIndex}`
+      )
+
+      const data = await res.json()
 
       if (res.ok) {
-        setUserPosts((prev) => [...prev, ...data.posts]);
+        setUserPosts((prev) => [...prev, ...data.posts])
 
-        if (data.posts.length < 9) {
-          setShowMore(false);
+        if (data.posts.length < 1) {
+          setShowMore(false)
         }
       }
     } catch (error) {
-      console.log(error.message);
+      console.log(error.message)
     }
-  };
+  }
 
   const handleDeletePost = async () => {
+    // console.log(postIdToDelete)
+
     try {
       const res = await fetch(
         `/api/post/deletepost/${postIdToDelete}/${currentUser._id}`,
         {
           method: "DELETE",
-        },
-      );
-      const data = await res.json();
+        }
+      )
+
+      const data = await res.json()
 
       if (!res.ok) {
-        console.log(data.message);
+        console.log(data.message)
       } else {
         setUserPosts((prev) =>
-          prev.filter((post) => post._id !== postIdToDelete),
-        );
+          prev.filter((post) => post._id !== postIdToDelete)
+        )
       }
     } catch (error) {
-      console.log(error.message);
+      console.log(error.message)
     }
-  };
+  }
 
   return (
     <div className="flex flex-col items-center justify-center w-full p-3">
@@ -136,8 +148,9 @@ const DashboardPosts = () => {
                       <AlertDialogTrigger asChild>
                         <span
                           onClick={() => {
-                            setPostIdToDelete(post._id);
+                            setPostIdToDelete(post._id)
                           }}
+                          className="font-medium text-red-600 hover:underline cursor-pointer"
                         >
                           Delete
                         </span>
@@ -145,10 +158,14 @@ const DashboardPosts = () => {
 
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                          <AlertDialogTitle>
+                            Are you absolutely sure?
+                          </AlertDialogTitle>
+
                           <AlertDialogDescription>
                             This action cannot be undone. This will permanently
-                            delete your data.
+                            delete your post and remove your data from our
+                            servers.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
 
@@ -177,10 +194,11 @@ const DashboardPosts = () => {
               </TableBody>
             ))}
           </Table>
+
           {showMore && (
             <button
               onClick={handleShowMore}
-              className="w-full text-blue-700 self-center text-sm py-2"
+              className="w-full text-blue-700 self-center text-sm py-7"
             >
               Show more
             </button>
@@ -190,7 +208,7 @@ const DashboardPosts = () => {
         <p>You have no posts yet!</p>
       )}
     </div>
-  );
-};
+  )
+}
 
-export default DashboardPosts;
+export default DashboardPosts

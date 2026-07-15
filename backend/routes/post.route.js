@@ -11,7 +11,7 @@ const router = express.Router();
 
 router.post("/create", verifyToken, create);
 router.get("/getposts", getPosts);
-router.get("/deletepost/:postId/:userId", verifyToken, deletepost);
-router.get("/updatepost/:postId/:userId", verifyToken, updatepost);
+router.delete("/deletepost/:postId/:userId", verifyToken, deletepost);
+router.put("/updatepost/:postId/:userId", verifyToken, updatepost);
 
 export default router;

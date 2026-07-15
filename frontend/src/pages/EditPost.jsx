@@ -1,9 +1,5 @@
-import { useToast } from "@/hooks/use-toast";
-import { getFileView, uploadFile } from "@/lib/appwrite/uploadImage";
-import { Input } from "@/components/ui/input";
-import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
-import { useNavigate, useParams } from "react-router-dom";
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import {
   Select,
   SelectContent,
@@ -12,80 +8,92 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from "@radix-ui/react-select";
-import { Button } from "@/components/ui/button";
+} from "@/components/ui/select"
+import { useToast } from "@/hooks/use-toast"
+import { getFileView, uploadFile } from "@/lib/appwrite/uploadImage"
+import React, { useEffect, useState } from "react"
 import ReactQuill from "react-quill-new";
+import "react-quill-new/dist/quill.snow.css";
+import { useSelector } from "react-redux"
+import { useNavigate, useParams } from "react-router-dom"
 
 const EditPost = () => {
-  const { toast } = useToast();
-  const navigate = useNavigate();
-  const { postId } = useParams();
+  const { toast } = useToast()
+  const navigate = useNavigate()
+  const { postId } = useParams()
 
-  const { currentUser } = useSelector((state) => state.user);
+  const { currentUser } = useSelector((state) => state.user)
 
-  const [file, setFile] = useState(null);
-  const [imageUploadError, setImageUploadError] = useState(null);
-  const [imageUploading, setImageUploading] = useState(false);
+  const [file, setFile] = useState(null)
+  const [imageUploadError, setImageUploadError] = useState(null)
+  const [imageUploading, setImageUploading] = useState(false)
 
-  const [formData, setFormData] = useState({});
-  console.log(formData);
+  const [formData, setFormData] = useState({})
+  console.log(formData)
 
-  const [updatePostError, setUpdatePostError] = useState(null);
+  const [updatePostError, setUpdatePostError] = useState(null)
 
   useEffect(() => {
     try {
       const fetchPost = async () => {
-        const res = await fetch(`/api/post/getposts?postId=${postId}`);
+        const res = await fetch(`/api/post/getposts?postId=${postId}`)
 
-        const data = await res.json();
+        const data = await res.json()
 
         if (!res.ok) {
-          console.log(data.message);
-          setUpdatePostError(data.message);
+          console.log(data.message)
+          setUpdatePostError(data.message)
 
-          return;
+          return
         }
 
         if (res.ok) {
-          setUpdatePostError(null);
-          setFormData(data.posts[0]);
+          setUpdatePostError(null)
+          setFormData(data.posts[0])
         }
-      };
-      fetchPost();
+      }
+
+      fetchPost()
     } catch (error) {
-      console.log(error.message);
+      console.log(error.message)
     }
-  }, [postId]);
+  }, [postId])
 
   const handleUploadImage = async () => {
     try {
       if (!file) {
-        setImageUploadError("Please select an Image!");
-        toast({ title: "Please select an image!" });
-        return;
+        setImageUploadError("Please select an image!")
+        toast({ title: "Please select an image!" })
+        return
       }
-      setImageUploading(true);
-      setImageUploadError(null);
 
-      const uploadedFile = await uploadFile(file);
-      const postImageUrl = getFileView(uploadedFile.$id);
+      setImageUploading(true)
 
-      setFormData({ ...formData, image: postImageUrl });
+      setImageUploadError(null)
 
-      toast({ title: "Image Uploaded Successfully!" });
+      const uploadedFile = await uploadFile(file)
+      const postImageUrl = getFileView(uploadedFile.$id)
+
+      setFormData({ ...formData, image: postImageUrl })
+
+      toast({ title: "Image Uploaded Successfully!" })
 
       if (postImageUrl) {
-        setImageUploading(false);
+        setImageUploading(false)
       }
     } catch (error) {
-      setImageUploadError("Image upload failed");
-      console.log(error);
+      setImageUploadError("Image upload failed")
+      console.log(error)
+
+      toast({ title: "Image upload failed!" })
+      setImageUploading(false)
     }
-  };
+  }
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    console.log(formData._id);
+    e.preventDefault()
+
+    console.log(formData._id)
 
     try {
       const res = await fetch(
@@ -94,27 +102,29 @@ const EditPost = () => {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(formData),
-        },
-      );
+        }
+      )
 
-      const data = await res.json();
+      const data = await res.json()
 
       if (!res.ok) {
-        toast({ title: "Something went wrong, Please try again!" });
-        setUpdatePostError(data.message);
-        return;
+        toast({ title: "Something went wrong! Please try again." })
+        setUpdatePostError(data.message)
+
+        return
       }
 
       if (res.ok) {
-        toast({ title: "Update Successful!" });
-        setUpdatePostError(null);
-        navigate(`/post/${data.slug}`);
+        toast({ title: "Article Published Successfully!" })
+        setUpdatePostError(null)
+
+        navigate(`/post/${data.slug}`)
       }
     } catch (error) {
-      toast({ title: "Something went wrong, Please try again!" });
-      setUpdatePostError("Something went wrong, Please try again!");
+      toast({ title: "Something went wrong! Please try again." })
+      setUpdatePostError("Something went wrong! Please try again.")
     }
-  };
+  }
 
   return (
     <div className="p-3 max-w-3xl mx-auto min-h-screen">
@@ -143,14 +153,14 @@ const EditPost = () => {
             value={formData.category}
           >
             <SelectTrigger className="w-full sm:w-1/4 h-12 border border-slate-400 focus-visible:ring-0 focus-visible:ring-offset-0">
-              <SelectValue placeholder="Select a category" />
+              <SelectValue placeholder="Select a Category" />
             </SelectTrigger>
 
             <SelectContent>
               <SelectGroup>
                 <SelectLabel>Category</SelectLabel>
                 <SelectItem value="worldnews">World News</SelectItem>
-                <SelectItem value="sportnews">Sport News</SelectItem>
+                <SelectItem value="sportsnews">Sports News</SelectItem>
                 <SelectItem value="localnews">Local News</SelectItem>
               </SelectGroup>
             </SelectContent>
@@ -174,6 +184,7 @@ const EditPost = () => {
         </div>
 
         {imageUploadError && <p className="text-red-600">{imageUploadError}</p>}
+
         {formData.image && (
           <img
             src={formData.image}
@@ -185,10 +196,10 @@ const EditPost = () => {
         <ReactQuill
           theme="snow"
           placeholder="Write something here..."
-          className="h-72 mb-12"
+          className="h-72  mb-12"
           required
           onChange={(value) => {
-            setFormData({ ...formData, content: value });
+            setFormData({ ...formData, content: value })
           }}
           value={formData.content}
         />
@@ -197,7 +208,7 @@ const EditPost = () => {
           type="submit"
           className="h-12 bg-green-600 font-semibold max-sm:mt-5 text-md"
         >
-          Update Article
+          Update Your Article
         </Button>
 
         {updatePostError && (
@@ -205,7 +216,7 @@ const EditPost = () => {
         )}
       </form>
     </div>
-  );
-};
+  )
+}
 
-export default EditPost;
+export default EditPost

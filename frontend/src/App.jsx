@@ -31,7 +31,7 @@ const App = () => {
 
         <Route element={<AdminPrivateRoute />}>
           <Route path="/create-post" element={<CreatePost />} />
-          <Route path="/update-post" element={<EditPost />} />
+          <Route path="/update-post/:postId" element={<EditPost />} />
         </Route>
 
         <Route path="/news" element={<NewsArticles />} />
