@@ -59,7 +59,7 @@ const DashboardPosts = () => {
       if (res.ok) {
         setUserPosts((prev) => [...prev, ...data.posts]);
 
-        if (data.posts.length < 1) {
+        if (data.posts.length < 9) {
           setShowMore(false);
         }
       }
