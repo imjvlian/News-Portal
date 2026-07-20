@@ -1,7 +1,7 @@
 import { toast } from "@/hooks/use-toast";
 import { signOutSuccess } from "@/redux/user/userSlice";
 import React from "react";
-import { FaSignOutAlt, FaUserAlt } from "react-icons/fa";
+import { FaSignOutAlt, FaUser, FaUserAlt, FaUsers } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { IoIosCreate, IoIosDocument } from "react-icons/io";
@@ -73,6 +73,19 @@ const DashboardSidebar = () => {
               </Link>
             </li>
           )}
+
+          {currentUser && currentUser.isAdmin && (
+            <li>
+              <Link
+              to={"/dashboard?tab=users"}
+              className="flex items-center p-2 hover:bg-slate-300 rounded"
+              >
+                <FaUsers className="mr-3" />
+                <span>All Users</span>
+              </Link>
+            </li>
+          )}
+
         </ul>
 
         <div className="p-4 border-t border-gray-700">
