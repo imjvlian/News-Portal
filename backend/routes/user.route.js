@@ -1,6 +1,7 @@
 import express from "express";
 import {
   deleteUser,
+  getUserById,
   getUsers,
   signout,
   toggleAdmin,
@@ -15,5 +16,6 @@ router.delete("/delete/:userId", verifyToken, deleteUser);
 router.post("/signout", signout);
 router.get("/getusers", verifyToken, getUsers);
 router.put("/toggle-admin/:userId", verifyToken, toggleAdmin);
+router.get("/:userId", getUserById)
 
 export default router;

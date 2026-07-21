@@ -12,7 +12,7 @@ const PostDetail = () => {
   const [error, setError] = useState(false);
   const [post, setPost] = useState(null);
 
-  console.log(post);
+  // console.log(post);
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -119,7 +119,7 @@ const PostDetail = () => {
               </div>
             </div>
           </div>
-          <CommentSection />
+          <CommentSection postId={post._id} />
         </article>
         <aside className="lg:col-span-4">
           <PostAside />

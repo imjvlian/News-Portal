@@ -1,30 +1,36 @@
-import React, { useState } from "react"
-import { useSelector } from "react-redux"
-import { Link } from "react-router-dom"
-import { Textarea } from "../ui/textarea"
-import { Button } from "../ui/button"
-import { useToast } from "@/hooks/use-toast"
+import React, { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { Link, useNavigate } from "react-router-dom";
+import { Textarea } from "../ui/textarea";
+import { Button } from "../ui/button";
+import { useToast } from "@/hooks/use-toast";
+import Comment from "./Comment";
 
 const CommentSection = ({ postId }) => {
-  const { toast } = useToast()
+  const { toast } = useToast();
+  const navigate = useNavigate();
 
-  const { currentUser } = useSelector((state) => state.user)
-  const [comment, setComment] = useState("")
+  const { currentUser } = useSelector((state) => state.user);
+  const [comment, setComment] = useState("");
+  const [allComments, setAllComments] = useState([]);
+
+  // console.log(allComments)
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
 
     if (comment.length > 200) {
       toast({
         title: "Comment length must be lower than or equal to 200 characters",
-      })
+      });
 
-      return
+      return;
     }
 
     try {
       const res = await fetch("/api/comment/create", {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
@@ -33,19 +39,69 @@ const CommentSection = ({ postId }) => {
           postId,
           userId: currentUser._id,
         }),
-      })
+      });
 
-      const data = await res.json()
+      const data = await res.json();
 
       if (res.ok) {
-        toast({ title: "Comment successfully!" })
-        setComment("")
+        toast({ title: "Comment successfully!" });
+        setComment("");
+        setAllComments([data, ...allComments]);
       }
     } catch (error) {
-      console.log(error)
-      toast({ title: "Something went wrong! Please try again." })
+      console.log(error);
+      toast({ title: "Something went wrong! Please try again." });
     }
-  }
+  };
+
+  useEffect(() => {
+    const getComments = async () => {
+      try {
+        const res = await fetch(`/api/comment/getPostComments/${postId}`);
+
+        if (res.ok) {
+          const data = await res.json();
+          setAllComments(data);
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    getComments();
+  }, [postId]);
+
+  const handleLike = async (commentId) => {
+    try {
+      if (!currentUser) {
+        navigate("/sign-in");
+        return;
+      }
+
+      const res = await fetch(`/api/comment/likeComment/${commentId}`, {
+        method: "PUT",
+        credentials: "include",
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+
+        setAllComments(
+          allComments.map((comment) =>
+            comment._id === commentId
+              ? {
+                  ...comment,
+                  likes: data.likes,
+                  numberOfLikes: data.likes.length,
+                }
+              : comment,
+          ),
+        );
+      }
+    } catch (error) {
+      console.log(error.message);
+    }
+  };
 
   return (
     <div className="max-w-3xl mx-auto w-full p-3">
@@ -98,8 +154,26 @@ const CommentSection = ({ postId }) => {
           </div>
         </form>
       )}
-    </div>
-  )
-}
 
-export default CommentSection
+      {allComments.length === 0 ? (
+        <p className="text-sm my-5">No comments yes!</p>
+      ) : (
+        <>
+          <div className="text-sm my-5 flex items-center gap-1 font-semibold">
+            <p>Comments</p>
+
+            <div className="border border-gray-400 py-1 px-2 rounded-sm">
+              <p>{allComments.length}</p>
+            </div>
+          </div>
+
+          {allComments.map((comment) => (
+            <Comment key={comment._id} comment={comment} onLike={handleLike} />
+          ))}
+        </>
+      )}
+    </div>
+  );
+};
+
+export default CommentSection;
