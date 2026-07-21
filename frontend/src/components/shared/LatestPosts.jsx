@@ -7,7 +7,7 @@ const LatestPosts = () => {
   useEffect(() => {
     const fetchLatestPosts = async () => {
       try {
-        const res = await fetch("/api/post/getposts?limit=4");
+        const res = await fetch("/api/post/getposts?limit=3");
         const data = await res.json();
 
         if (res.ok) {

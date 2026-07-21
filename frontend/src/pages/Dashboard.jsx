@@ -1,4 +1,5 @@
 import BottomNavBar from "@/components/shared/BottomNavBar";
+import DashboardCategories from "@/components/shared/DashboardCategories";
 import DashboardPosts from "@/components/shared/DashboardPosts";
 import DashboardProfile from "@/components/shared/DashboardProfile";
 import DashboardSidebar from "@/components/shared/DashboardSidebar";
@@ -39,6 +40,9 @@ const Dashboard = () => {
 
       {/* users */}
         {tab === "users" && <DashboardUsers />}
+
+      {/* categories */}
+        {tab === "categories" && <DashboardCategories />}
 
       </div>
     </div>

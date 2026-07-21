@@ -5,6 +5,7 @@ import { FaSignOutAlt, FaUser, FaUserAlt, FaUsers } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { IoIosCreate, IoIosDocument } from "react-icons/io";
+import { BiCategory } from "react-icons/bi";
 
 const DashboardSidebar = () => {
   const navigate = useNavigate();
@@ -77,15 +78,26 @@ const DashboardSidebar = () => {
           {currentUser && currentUser.isAdmin && (
             <li>
               <Link
-              to={"/dashboard?tab=users"}
-              className="flex items-center p-2 hover:bg-slate-300 rounded"
+                to={"/dashboard?tab=categories"}
+                className="flex items-center p-2 hover:bg-slate-300 dark:hover:bg-slate-700 rounded"
+              >
+                <BiCategory className="mr-3" />
+                <span>Categories</span>
+              </Link>
+            </li>
+          )}
+
+          {currentUser && currentUser.isAdmin && (
+            <li>
+              <Link
+                to={"/dashboard?tab=users"}
+                className="flex items-center p-2 hover:bg-slate-300 rounded"
               >
                 <FaUsers className="mr-3" />
                 <span>All Users</span>
               </Link>
             </li>
           )}
-
         </ul>
 
         <div className="p-4 border-t border-gray-700">

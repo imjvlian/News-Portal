@@ -11,6 +11,11 @@ const PostDetail = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [post, setPost] = useState(null);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(null);
+  const images = [
+    ...(post?.image ? [post.image] : []),
+    ...(post?.gallery || []),
+  ];
 
   // console.log(post);
 
@@ -47,6 +52,18 @@ const PostDetail = () => {
     );
   }
 
+  const nextImage = () => {
+    setSelectedImageIndex((prev) =>
+      prev === images.length - 1 ? 0 : prev + 1,
+    );
+  };
+
+  const prevImage = () => {
+    setSelectedImageIndex((prev) =>
+      prev === 0 ? images.length - 1 : prev - 1,
+    );
+  };
+
   return (
     <main className="max-w-7xl mx-auto px-4 py-10">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
@@ -59,15 +76,19 @@ const PostDetail = () => {
             to={`/search?category=${post && post.category}`}
             className="self-center mt-5 mx-13"
           >
-            <Button variant="outline" className="border border-orange-600 dark:border-orange-600">
+            <Button
+              variant="outline"
+              className="border border-orange-600 dark:border-orange-600"
+            >
               {post && post.category}
             </Button>
           </Link>
 
           <img
-            src={post && post.image}
-            alt={post && post.title}
-            className="mt-10 p-3 max-h-[500px] w-full object-cover rounded-3xl"
+            src={post?.image}
+            alt={post?.title}
+            onClick={() => setSelectedImageIndex(0)}
+            className="mt-10 p-3 max-h-[500px] w-full object-cover rounded-3xl cursor-zoom-in transition hover:opacity-90"
           />
 
           <div className="flex justify-between p-3 mx-auto w-full max-w-2xl text-xs">
@@ -85,21 +106,27 @@ const PostDetail = () => {
               __html:
                 post && post.content
                   ? post.content
-                      .replace(
-                        /&nbsp;/g,
-                        " ",
-                      ) /* 1. Membersihkan spasi entitas HTML */
-                      .replace(
-                        /\u00A0/g,
-                        " ",
-                      ) /* 2. Membersihkan spasi Unicode (biang kerok utama) */
-                      .replace(
-                        /break-all/gi,
-                        "normal",
-                      ) /* 3. Menghapus inline-style nakal dari Quill */
+                      .replace(/&nbsp;/g, " ")
+                      .replace(/\u00A0/g, " ")
+                      .replace(/break-all/gi, "normal")
                   : "",
             }}
           ></div>
+
+          {post.gallery?.length > 0 && (
+            <div className="grid grid-cols-3 gap-4 my-8">
+              {post.gallery.map((image, index) => (
+                <img
+                  key={index}
+                  src={image}
+                  alt={`Gallery ${index + 1}`}
+                  onClick={() => setSelectedImageIndex(index + 1)}
+                  className="rounded-lg object-cover w-full h-48 cursor-zoom-in transition hover:scale-105"
+                />
+              ))}
+            </div>
+          )}
+
           <div className="max-w-3xl mx-auto mt-10 pt-8 border-t">
             <div className="flex items-center gap-4">
               <img
@@ -124,6 +151,71 @@ const PostDetail = () => {
         <aside className="lg:col-span-4">
           <PostAside />
         </aside>
+        {selectedImageIndex !== null && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-xl bg-white/10 dark:bg-black/10"
+            onClick={() => setSelectedImageIndex(null)}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedImageIndex(null)}
+              className="absolute top-6 right-6 w-10 h-10 rounded-full bg-white/80 dark:bg-slate-800/80 flex items-center justify-center text-2xl font-bold"
+            >
+              ×
+            </button>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                prevImage();
+              }}
+              className="absolute left-6 text-5xl text-white"
+            >
+              ❮
+            </button>
+
+            <img
+              src={images[selectedImageIndex]}
+              alt="Preview"
+              onClick={(e) => e.stopPropagation()}
+              className="max-w-[90vw] max-h-[90vh] rounded-2xl object-contain"
+            />
+
+            <div className="absolute bottom-8 left-1/2 -translate-x-1/2 rounded-full bg-white/80 dark:bg-slate-800/80 backdrop-blur-md px-4 py-2 text-sm font-medium">
+              {selectedImageIndex + 1} / {images.length}
+            </div>
+
+            <div className="absolute bottom-20 left-1/2 -translate-x-1/2 flex gap-3">
+              {images.map((image, index) => (
+                <img
+                  key={index}
+                  src={image}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedImageIndex(index);
+                  }}
+                  className={`h-14 w-20 cursor-pointer rounded-lg object-cover border-2 transition ${
+                    selectedImageIndex === index
+                      ? "border-orange-500"
+                      : "border-transparent opacity-70 hover:opacity-100"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                nextImage();
+              }}
+              className="absolute right-6 text-5xl text-white"
+            >
+              ❯
+            </button>
+          </div>
+        )}
       </div>
     </main>
   );

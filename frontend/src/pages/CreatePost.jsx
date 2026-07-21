@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { getFileView, uploadFile } from "@/lib/appwrite/uploadImage";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 import { useNavigate } from "react-router-dom";
@@ -21,11 +21,31 @@ const CreatePost = () => {
   const navigate = useNavigate();
 
   const [file, setFile] = useState(null);
+  const [galleryFiles, setGalleryFiles] = useState([]);
+  const [galleryUploading, setGalleryUploading] = useState(false);
   const [imageUploadError, setImageUploadError] = useState(null);
   const [imageUploading, setImageUploading] = useState(false);
 
   const [formData, setFormData] = useState({});
+  const [categories, setCategories] = useState([]);
   const [createPostError, setCreatePostError] = useState(null);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await fetch("/api/category/getcategories");
+        const data = await res.json();
+
+        if (res.ok) {
+          setCategories(data);
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    fetchCategories();
+  }, []);
 
   const handleUploadImage = async () => {
     try {
@@ -57,36 +77,71 @@ const CreatePost = () => {
     }
   };
 
+  const handleUploadGallery = async () => {
+    if (galleryFiles.length === 0) {
+      toast({
+        title: "Please select images!",
+      });
+      return;
+    }
+
+    try {
+      setGalleryUploading(true);
+
+      const gallery = await Promise.all(
+        galleryFiles.map(async (file) => {
+          const uploaded = await uploadFile(file);
+          return getFileView(uploaded.$id);
+        }),
+      );
+
+      setFormData((prev) => ({
+        ...prev,
+        gallery,
+      }));
+
+      toast({
+        title: "Gallery uploaded successfully!",
+      });
+    } catch (error) {
+      toast({
+        title: "Gallery upload failed!",
+      });
+    } finally {
+      setGalleryUploading(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
 
     try {
       const res = await fetch("/api/post/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
-      })
+      });
 
-      const data = await res.json()
+      const data = await res.json();
 
       if (!res.ok) {
-        toast({ title: "Something went wrong! Please try again." })
-        setCreatePostError(data.message)
+        toast({ title: "Something went wrong! Please try again." });
+        setCreatePostError(data.message);
 
-        return
+        return;
       }
 
       if (res.ok) {
-        toast({ title: "Article Published Successfully!" })
-        setCreatePostError(null)
+        toast({ title: "Article Published Successfully!" });
+        setCreatePostError(null);
 
-        navigate(`/post/${data.slug}`)
+        navigate(`/post/${data.slug}`);
       }
     } catch (error) {
-      toast({ title: "Something went wrong! Please try again." })
-      setCreatePostError("Something went wrong! Please try again.")
+      toast({ title: "Something went wrong! Please try again." });
+      setCreatePostError("Something went wrong! Please try again.");
     }
-  }
+  };
 
   return (
     <div className="p-3 max-w-3xl mx-auto min-h-screen">
@@ -108,8 +163,12 @@ const CreatePost = () => {
           />
 
           <Select
+            value={formData.category || ""}
             onValueChange={(value) =>
-              setFormData({ ...formData, category: value })
+              setFormData({
+                ...formData,
+                category: value,
+              })
             }
           >
             <SelectTrigger className="w-full sm:w-1/4 h-12 border border-slate-400 focus-visible:ring-0 focus-visible:ring-offset-0">
@@ -119,9 +178,12 @@ const CreatePost = () => {
             <SelectContent>
               <SelectGroup>
                 <SelectLabel>Category</SelectLabel>
-                <SelectItem value="worldnews">World News</SelectItem>
-                <SelectItem value="sportsnews">Sports News</SelectItem>
-                <SelectItem value="localnews">Local News</SelectItem>
+
+                {categories.map((category) => (
+                  <SelectItem key={category._id} value={category.slug}>
+                    {category.name}
+                  </SelectItem>
+                ))}
               </SelectGroup>
             </SelectContent>
           </Select>
@@ -147,6 +209,90 @@ const CreatePost = () => {
             alt="upload"
             className="w-full h-72 object-cover"
           />
+        )}
+
+        <div className="flex gap-4 items-center justify-between border-4 border-dashed border-slate-600 p-3">
+          <Input
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={(e) => {
+              const newFiles = Array.from(e.target.files || []);
+
+              setGalleryFiles((prev) => {
+                const combined = [...prev, ...newFiles];
+
+                const unique = combined.filter(
+                  (file, index, self) =>
+                    index ===
+                    self.findIndex(
+                      (f) =>
+                        f.name === file.name &&
+                        f.size === file.size &&
+                        f.lastModified === file.lastModified,
+                    ),
+                );
+
+                if (unique.length > 3) {
+                  toast({
+                    title: "Maximum 3 images",
+                  });
+
+                  return unique.slice(0, 3);
+                }
+
+                return unique;
+              });
+
+              e.target.value = "";
+            }}
+          />
+
+          <Button
+            type="button"
+            className="bg-slate-700"
+            onClick={handleUploadGallery}
+          >
+            {galleryUploading ? "Uploading..." : "Upload Gallery"}
+          </Button>
+        </div>
+
+        {galleryFiles.length > 0 && (
+          <div className="grid grid-cols-3 gap-3">
+            {galleryFiles.map((file, index) => (
+              <div key={index} className="relative">
+                <img
+                  src={URL.createObjectURL(file)}
+                  className="w-full h-36 object-cover rounded-lg"
+                />
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setGalleryFiles((prev) =>
+                      prev.filter((_, i) => i !== index),
+                    )
+                  }
+                  className="absolute top-2 right-2 w-6 h-6 rounded-full bg-red-600 text-white"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {formData.gallery && (
+          <div className="grid grid-cols-3 gap-3">
+            {formData.gallery.map((image, index) => (
+              <img
+                key={index}
+                src={image}
+                alt={`Gallery ${index + 1}`}
+                className="w-full h-36 object-cover rounded-lg"
+              />
+            ))}
+          </div>
         )}
 
         <ReactQuill
