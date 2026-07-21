@@ -8,11 +8,11 @@ const PostAside = () => {
   return (
     <aside className="sticky top-24 space-y-8">
 
+      <GoogleAd slot={ADS.slots.sidebar} />
+
       <LatestPosts />
 
       <Categories />
-
-      <GoogleAd slot={ADS.slots.sidebar} />
 
       <PartnerPlaceholder />
 

@@ -103,6 +103,40 @@ const CommentSection = ({ postId }) => {
     }
   };
 
+  const handleEdit = async (comment, editedContent) => {
+    setAllComments(
+      allComments.map((c) =>
+        c._id === comment._id ? { ...c, content: editedContent } : c,
+      ),
+    );
+  };
+
+  const handleDelete = async (commentId) => {
+    try {
+      // console.log(commentId)
+
+      if (!currentUser) {
+        navigate("/sign-in")
+
+        return
+      }
+
+      const res = await fetch(`/api/comment/deleteComment/${commentId}`, {
+        method: "DELETE",
+      })
+
+      if (res.ok) {
+        const data = await res.json()
+
+        setAllComments(
+          allComments.filter((comment) => comment._id !== commentId)
+        )
+      }
+    } catch (error) {
+      console.log(error.message)
+    }
+  }
+
   return (
     <div className="max-w-3xl mx-auto w-full p-3">
       {currentUser ? (
@@ -168,7 +202,13 @@ const CommentSection = ({ postId }) => {
           </div>
 
           {allComments.map((comment) => (
-            <Comment key={comment._id} comment={comment} onLike={handleLike} />
+            <Comment
+              key={comment._id}
+              comment={comment}
+              onLike={handleLike}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+            />
           ))}
         </>
       )}
