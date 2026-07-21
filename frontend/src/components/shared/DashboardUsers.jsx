@@ -9,8 +9,6 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/table";
-import { FaCheck } from "react-icons/fa";
-import { RxCross2 } from "react-icons/rx";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,6 +19,7 @@ import {
   AlertDialogTrigger,
 } from "@radix-ui/react-alert-dialog";
 import { AlertDialogFooter, AlertDialogHeader } from "../ui/alert-dialog";
+import { Switch } from "../ui/switch";
 
 const DashboardUsers = () => {
   const { currentUser } = useSelector((state) => state.user);
@@ -90,6 +89,28 @@ const DashboardUsers = () => {
     }
   };
 
+  const handleToggleAdmin = async (userId) => {
+    try {
+      const res = await fetch(`/api/user/toggle-admin/${userId}`, {
+        method: "PUT",
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        setUsers((prev) =>
+          prev.map((user) =>
+            user._id === userId ? { ...user, isAdmin: data.isAdmin } : user,
+          ),
+        );
+      } else {
+        console.log(data.message);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   return (
     <div className="flex flex-col items-center justify-center w-full">
       {currentUser.isAdmin && users.length > 0 ? (
@@ -103,7 +124,7 @@ const DashboardUsers = () => {
                 <TableHead>User Image</TableHead>
                 <TableHead>Username</TableHead>
                 <TableHead>Email</TableHead>
-                <TableHead>Admin</TableHead>
+                <TableHead>Role</TableHead>
                 <TableHead>Delete</TableHead>
               </TableRow>
             </TableHeader>
@@ -125,11 +146,17 @@ const DashboardUsers = () => {
                   <TableCell>{user.username}</TableCell>
                   <TableCell>{user.email}</TableCell>
                   <TableCell>
-                    {user.isAdmin ? (
-                      <FaCheck className="text-green-600" />
-                    ) : (
-                      <RxCross2 className="text-red-600" />
-                    )}
+                    <div className="flex items-center gap-3">
+                      <Switch
+                        checked={user.isAdmin}
+                        onCheckedChange={() => handleToggleAdmin(user._id)}
+                        disabled={user._id === currentUser._id}
+                      />
+
+                      <span className="text-sm font-medium">
+                        {user.isAdmin ? "Admin" : "User"}
+                      </span>
+                    </div>
                   </TableCell>
 
                   <TableCell>

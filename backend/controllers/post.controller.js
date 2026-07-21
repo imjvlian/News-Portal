@@ -50,6 +50,7 @@ export const getPosts = async (req, res, next) => {
         ],
       }),
     })
+      .populate("userId", "username profilePicture")
       .sort({ updatedAt: sortDirection })
       .skip(startIndex)
       .limit(limit);
@@ -70,6 +71,30 @@ export const getPosts = async (req, res, next) => {
       totalPosts,
       lastMonthPost,
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getCategories = async (req, res, next) => {
+  try {
+    const categories = await Post.aggregate([
+      {
+        $group: {
+          _id: "$category",
+          total: {
+            $sum: 1,
+          },
+        },
+      },
+      {
+        $sort: {
+          total: -1,
+        },
+      },
+    ]);
+
+    res.status(200).json(categories);
   } catch (error) {
     next(error);
   }

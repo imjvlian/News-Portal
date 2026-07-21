@@ -1,9 +1,10 @@
-import mongoose from "mongoose"
+import mongoose from "mongoose";
 
 const postSchema = new mongoose.Schema(
   {
     userId: {
-      type: String,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
       required: true,
     },
     title: {
@@ -30,9 +31,9 @@ const postSchema = new mongoose.Schema(
       unique: true,
     },
   },
-  { timestamps: true }
-)
+  { timestamps: true },
+);
 
-const Post = mongoose.model("Post", postSchema)
+const Post = mongoose.model("Post", postSchema);
 
-export default Post
+export default Post;

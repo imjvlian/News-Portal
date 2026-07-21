@@ -13,6 +13,7 @@ import PrivateRoute from "./components/shared/PrivateRoute";
 import AdminPrivateRoute from "./components/shared/AdminPrivateRoute";
 import CreatePost from "./pages/CreatePost";
 import EditPost from "./pages/EditPost";
+import PostDetail from "./pages/PostDetail";
 
 const App = () => {
   return (
@@ -35,6 +36,7 @@ const App = () => {
         </Route>
 
         <Route path="/news" element={<NewsArticles />} />
+        <Route path="/post/:postSlug" element={<PostDetail />} />
       </Routes>
 
       <Footer />

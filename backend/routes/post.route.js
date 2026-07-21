@@ -3,6 +3,7 @@ import { verifyToken } from "../utils/verifyUser.js";
 import {
   create,
   deletepost,
+  getCategories,
   getPosts,
   updatepost,
 } from "../controllers/post.controller.js";
@@ -13,5 +14,6 @@ router.post("/create", verifyToken, create);
 router.get("/getposts", getPosts);
 router.delete("/deletepost/:postId/:userId", verifyToken, deletepost);
 router.put("/updatepost/:postId/:userId", verifyToken, updatepost);
+router.get("/categories", getCategories)
 
 export default router;

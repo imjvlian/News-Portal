@@ -32,28 +32,27 @@ const DashboardPosts = () => {
   const [postIdToDelete, setPostIdToDelete] = useState("")
 
   useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        const res = await fetch(`/api/post/getposts?userId=${currentUser._id}`)
+  if (!currentUser || !currentUser.isAdmin) return;
 
-        const data = await res.json()
+  const fetchPosts = async () => {
+    try {
+      const res = await fetch(
+        `/api/post/getposts?userId=${currentUser._id}`
+      );
 
-        if (res.ok) {
-          setUserPosts(data.posts)
+      const data = await res.json();
 
-          if (data.posts.length < 9) {
-            setShowMore(false)
-          }
-        }
-      } catch (error) {
-        console.log(error)
+      if (res.ok) {
+        setUserPosts(data.posts);
+        setShowMore(data.posts.length >= 9);
       }
+    } catch (err) {
+      console.log(err);
     }
+  };
 
-    if (currentUser.isAdmin) {
-      fetchPosts()
-    }
-  }, [currentUser._id])
+  fetchPosts();
+}, [currentUser]);
 
   const handleShowMore = async () => {
     const startIndex = userPosts.length

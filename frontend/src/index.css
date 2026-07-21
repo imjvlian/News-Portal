@@ -128,3 +128,91 @@
     @apply font-sans;
     }
 }
+
+.post-content {
+  width: 100%;
+  overflow-wrap: break-word; 
+  word-break: normal;
+}
+
+.post-content * {
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  hyphens: none !important;
+}
+
+.post-content p {
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.post-content h1 {
+  font-size: 2rem;
+  font-weight: 600;
+  margin: 1.5rem 0;
+}
+
+.post-content h2 {
+  font-size: 1.3rem;
+  margin: 1.5rem 0;
+}
+
+.post-content img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 1rem auto;
+}
+
+.post-content iframe,
+.post-content video {
+  max-width: 100%;
+}
+
+.post-content pre {
+  overflow-x: auto;
+}
+
+.post-content table {
+  display: block;
+  overflow-x: auto;
+}
+
+.post-content a {
+  color: rgb(6, 6, 206) !important;
+  text-decoration: none;
+}
+
+.post-content a:hover {
+  text-decoration: underline;
+}
+
+.post-content ul {
+  list-style-type: disc !important;
+  padding-left: 1.5rem !important;
+  margin-top: 1rem !important;
+  margin-bottom: 1rem !important;
+}
+
+.post-content ol {
+  list-style-type: decimal !important;
+  padding-left: 1.5rem !important;
+  margin-top: 1rem !important;
+  margin-bottom: 1rem !important;
+}
+
+.post-content li {
+  margin-bottom: 0.5rem !important;
+  display: list-item !important;
+}
+
+/* Opsional: Untuk list bertingkat (nested list) */
+.post-content ul ul,
+.post-content ol ul,
+.post-content ul ol,
+.post-content ol ol {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}

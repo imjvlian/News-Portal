@@ -89,7 +89,7 @@ export const getUsers = async (req, res, next) => {
     const sortDirection = req.query.sort === "asc" ? 1 : -1;
 
     const users = await User.find()
-      .sort({ createdAt: sortDirection })
+      .sort({ isAdmin: 1, createdAt: sortDirection })
       .skip(startIndex)
       .limit(limit);
 
@@ -116,6 +116,34 @@ export const getUsers = async (req, res, next) => {
       totalUsers,
       lastMonthUsers,
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const toggleAdmin = async (req, res, next) => {
+  if (!req.user.isAdmin) {
+    return next(errorHandler(403, "Not authorized"));
+  }
+
+  try {
+    const user = await User.findById(req.params.userId);
+
+    if (!user) {
+      return next(errorHandler(404, "User not found"));
+    }
+
+    if (user._id.toString() === req.user.id) {
+      return next(errorHandler(400, "You can't change your own admin status"));
+    }
+
+    user.isAdmin = !user.isAdmin;
+
+    await user.save();
+
+    const { password, ...rest } = user._doc;
+
+    res.status(200).json(rest);
   } catch (error) {
     next(error);
   }

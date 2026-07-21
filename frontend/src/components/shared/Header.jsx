@@ -14,6 +14,7 @@ import DarkModeToggler from "../ui/DarkModeToggler";
 import { useDispatch, useSelector } from "react-redux";
 import { signOutSuccess } from "@/redux/user/userSlice";
 import { toast } from "@/hooks/use-toast";
+import logo from "../../assets/logo.PNG";
 
 const Header = () => {
   const navigate = useNavigate();
@@ -43,10 +44,17 @@ const Header = () => {
     <header className="shadow-lg sticky dark:shadow-gray-900">
       <div className="flex justify-between items-center max-w-6xl lg:max=w-7xl mx-auto p-4">
         <Link to={"/"}>
-          <h1 className="font-bold text-xl sm:text-2xl flex flex-wrap">
+          <div className="h-12">
+            <img
+              src={logo}
+              alt="Logo"
+              className="h-full w-full object-contain"
+            />
+          </div>
+          {/* <h1 className="font-bold text-xl sm:text-2xl flex flex-wrap">
             <span className="text-slate-500">Test</span>
             <span className="text-slate-900">Frontend</span>
-          </h1>
+          </h1> */}
         </Link>
 
         <form className="p-3 bg-slate-100 rounded-lg flex items-center">
@@ -63,26 +71,26 @@ const Header = () => {
 
         <ul className="flex gap-4">
           <Link to={"/"}>
-            <li className="hidden lg:inline text-slate-700 hover:underline">
+            <li className="hidden lg:inline text-slate-700 dark:text-slate-300 hover:underline">
               Home
             </li>
           </Link>
 
           <Link to={"/about"}>
-            <li className="hidden lg:inline text-slate-700 hover:underline">
+            <li className="hidden lg:inline text-slate-700 dark:text-slate-300 hover:underline">
               About
             </li>
           </Link>
 
           <Link to={"/about"}>
-            <li className="hidden lg:inline text-slate-700 hover:underline">
+            <li className="hidden lg:inline text-slate-700 dark:text-slate-300 hover:underline">
               Contact
             </li>
           </Link>
 
           <Link to={"/news"}>
-            <li className="hidden lg:inline text-slate-700 hover:underline">
-              Placeholder
+            <li className="hidden lg:inline text-slate-700 dark:text-slate-300 hover:underline">
+              Articles
             </li>
           </Link>
         </ul>
